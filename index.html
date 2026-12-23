@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pomar da Palma v1.2</title>
+  <meta name="theme-color" content="#264a20" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pomar da Palma" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <!-- TELA DE LOGIN COM GOOGLE -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <div class="auth-logo">🫒</div>
+      <h1 class="auth-title">Pomar da Palma</h1>
+      <div class="auth-sub">Monitoramento de Mudas de Oliveira · UFPel</div>
+      <p class="auth-desc">Entre com sua conta Google autorizada para registrar fotos e observações de campo diretamente no Google Drive.</p>
+
+      <div id="googleBtnWrap" class="google-btn-wrap"></div>
+
+      <button id="btnGoogleFallback" type="button" class="btn-google hidden">
+        <svg class="g-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Entrar com Google</span>
+      </button>
+
+      <div id="authStatus" class="status-msg hidden"></div>
+
+      <div id="iosInstallHint" class="ios-hint hidden">
+        <strong>No iPhone:</strong> toque em <strong>Compartilhar</strong> no Safari e depois em <strong>Adicionar à Tela de Início</strong> para usar como aplicativo no campo.
+      </div>
+
+      <div class="auth-foot">Acesso restrito aos e-mails autorizados do experimento.</div>
+    </div>
+  </div>
+
+  <!-- APLICATIVO PRINCIPAL -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-titles">
+        <h1 id="topbarTitle">Pomar da Palma</h1>
+        <div id="topbarSub" class="topbar-sub">Monitoramento de Mudas · v1.2 Web</div>
+      </div>
+      <button id="userPillBtn" type="button" class="conn-pill ok">Conta</button>
+    </header>
+
+    <main id="mainContent" class="main-content">
+      <!-- TAB 1: REGISTROS (FLUXO POR ETAPAS) -->
+      <section id="viewRegistros" class="view">
+        <div class="stepper">
+          <div class="step-header">
+            <span id="stepLabel" class="step-label">Etapa 1 de 4</span>
+            <span id="stepTitleShort" class="step-short">Observação</span>
+          </div>
+          <div class="step-dots">
+            <div class="step-bar active" data-step="1"></div>
+            <div class="step-bar" data-step="2"></div>
+            <div class="step-bar" data-step="3"></div>
+            <div class="step-bar" data-step="4"></div>
+          </div>
+        </div>
+
+        <!-- ETAPA 1: O QUE ESTÁ SENDO OBSERVADO -->
+        <div id="step1" class="wizard-screen">
+          <div class="card">
+            <div class="sec-title">O que está sendo observado?</div>
+            <div class="cat-stack" id="catGrid">
+              <button type="button" class="cat-card active" data-cat="Geral">
+                <span class="cat-ico">🌱</span>
+                <div class="cat-copy">
+                  <strong>Geral</strong>
+                  <small>Desenvolvimento e estado geral da muda</small>
+                </div>
+              </button>
+              <button type="button" class="cat-card" data-cat="Ataque de praga">
+                <span class="cat-ico">🐛</span>
+                <div class="cat-copy">
+                  <strong>Ataque de praga</strong>
+                  <small>Lagarta, formiga, cochonilha, ácaro ou percevejo</small>
+                </div>
+              </button>
+              <button type="button" class="cat-card" data-cat="Doença">
+                <span class="cat-ico">🍂</span>
+                <div class="cat-copy">
+                  <strong>Doença</strong>
+                  <small>Manchas foliares, desfolha, ramos ou raiz</small>
+                </div>
+              </button>
+            </div>
+
+            <div id="subCatWrap" class="hidden" style="margin-top:14px;">
+              <div class="sub-label" id="subCatTitle">Especificar ocorrência (opcional)</div>
+              <div class="chip-wrap" id="subCatChips"></div>
+            </div>
+          </div>
+
+          <div class="wizard-actions single">
+            <button id="btnNext1" type="button" class="btn-submit">Avançar →</button>
+          </div>
+        </div>
+
+        <!-- ETAPA 2: FOTOS DA MUDA -->
+        <div id="step2" class="wizard-screen hidden">
+          <div class="card">
+            <div class="sec-title">Fotos da Muda</div>
+            <p class="muted-text" style="margin:0 0 12px;">Tire uma ou mais fotos em alta resolução ou escolha da galeria.</p>
+            <div class="photo-actions">
+              <label class="btn-primary photo-btn">
+                📷 Tirar foto agora
+                <input id="inputCamera" type="file" accept="image/*" capture="environment" hidden />
+              </label>
+              <label class="btn-secondary photo-btn">
+                🖼️ Galeria
+                <input id="inputGallery" type="file" accept="image/*" multiple hidden />
+              </label>
+            </div>
+            <div id="photoQueueInfo" class="muted-text" style="margin-top:10px;">Nenhuma foto selecionada nesta operação.</div>
+            <div id="photoPreviewList" class="preview-grid"></div>
+          </div>
+
+          <div class="wizard-actions">
+            <button id="btnBack2" type="button" class="btn-secondary">← Voltar</button>
+            <button id="btnNext2" type="button" class="btn-submit">Avançar →</button>
+          </div>
+        </div>
+
+        <!-- ETAPA 3: CROQUI + BLOCO, CULTIVAR E PLANTA -->
+        <div id="step3" class="wizard-screen hidden">
+          <div class="card">
+            <div class="row-between" style="margin-bottom:8px;">
+              <div class="sec-title" style="margin:0;">Croqui do Pomar</div>
+              <button id="btnZoomCroqui" type="button" class="btn-mini">Ampliar</button>
+            </div>
+            <div class="muted-text" style="margin-bottom:8px;">Toque em uma cultivar no mapa ou selecione nos campos abaixo. Cada cultivar possui 5 plantas.</div>
+            <div id="croquiContainer" class="croqui-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="sec-title">Identificação da Planta</div>
+            <div class="field">
+              <label for="selBloco">Bloco</label>
+              <select id="selBloco"></select>
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label for="selCultivar">Cultivar</label>
+              <select id="selCultivar"></select>
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label for="selPlanta">Planta (1 a 5)</label>
+              <select id="selPlanta"></select>
+            </div>
+            <div id="plantaResumo" class="plant-pill">Bloco 1 · Lecciana · Planta 1 (F1 · Coluna 1)</div>
+          </div>
+
+          <div class="wizard-actions">
+            <button id="btnBack3" type="button" class="btn-secondary">← Voltar</button>
+            <button id="btnNext3" type="button" class="btn-submit">Avançar →</button>
+          </div>
+        </div>
+
+        <!-- ETAPA 4: REVISÃO, OBSERVAÇÃO E SALVAR -->
+        <div id="step4" class="wizard-screen hidden">
+          <div class="card">
+            <div class="sec-title">Resumo do Registro</div>
+            <div id="reviewSummary" class="review-box"></div>
+            <div id="reviewThumbs" class="review-thumbs"></div>
+          </div>
+
+          <div class="card">
+            <div class="sec-title">Observação e Envio</div>
+            <div class="field">
+              <label for="inpObs">Observação curta (opcional)</label>
+              <textarea id="inpObs" rows="2" placeholder="Ex.: brotação nova vigorosa, lagarta no ponteiro, desfolha leve..."></textarea>
+            </div>
+            <div class="verified-user-box" style="margin-top:10px;">
+              <div class="verified-label">Responsável verificado via Google</div>
+              <div id="verifiedUserText" class="verified-val">-</div>
+            </div>
+          </div>
+
+          <div class="dest-box">
+            Destino automático no Drive: <strong id="destFolderText">Fotos / 2026 / 12_Dezembro</strong>
+          </div>
+
+          <div id="uploadProgressBox" class="progress-card hidden">
+            <div id="uploadProgressText">Enviando fotos...</div>
+            <div class="progress-bar"><div id="uploadProgressFill" class="progress-fill"></div></div>
+          </div>
+
+          <div class="wizard-actions">
+            <button id="btnBack4" type="button" class="btn-secondary">← Voltar</button>
+            <button id="btnSubmit" type="button" class="btn-submit">Salvar e Enviar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: HISTÓRICO -->
+      <section id="viewHistorico" class="view hidden">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div class="sec-title" style="margin:0;">Envios e Fila Local</div>
+              <div id="histSummary" class="muted-text">0 registros salvos</div>
+            </div>
+            <button id="btnRetryPending" type="button" class="btn-secondary hidden">Enviar pendentes</button>
+          </div>
+        </div>
+        <div id="histList" class="hist-list"></div>
+      </section>
+
+      <!-- TAB 3: CONTA E CONEXÃO -->
+      <section id="viewConfig" class="view hidden">
+        <div class="card">
+          <div class="sec-title">Conta Google Conectada</div>
+          <div class="account-row">
+            <div id="accAvatar" class="acc-avatar">G</div>
+            <div class="acc-info">
+              <div id="accName" class="acc-name">-</div>
+              <div id="accEmail" class="acc-email">-</div>
+            </div>
+          </div>
+          <button id="btnSignOut" type="button" class="btn-danger-outline" style="margin-top:12px; width:100%;">Sair / Trocar conta Google</button>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">Google Drive do Experimento</div>
+          <p class="body-text">Conectado diretamente à pasta <strong>Pomar da Palma / Fotos / Ano / Mês</strong>. Cada registro grava automaticamente seu nome e e-mail Google.</p>
+          <button id="btnTestUrl" type="button" class="btn-secondary" style="margin-top:12px; width:100%;">Testar conexão com o Drive</button>
+          <div id="configStatus" class="status-msg hidden"></div>
+
+          <details class="adv-details">
+            <summary>Configuração avançada do servidor</summary>
+            <div class="field" style="margin-top:10px;">
+              <label for="inpScriptUrl">URL do Script do Google Drive</label>
+              <input id="inpScriptUrl" type="url" />
+            </div>
+            <div class="btn-row" style="margin-top:10px;">
+              <button id="btnSaveUrl" type="button" class="btn-primary">Salvar URL</button>
+              <button id="btnResetUrl" type="button" class="btn-secondary">Padrão</button>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="registros">
+        <span class="nav-ico">📷</span>
+        <span>Registros</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="historico">
+        <span class="nav-ico">📋</span>
+        <span>Histórico</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="config">
+        <span class="nav-ico">👤</span>
+        <span>Conta</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL AMPLIADO DO CROQUI -->
+  <div id="croquiModal" class="modal hidden">
+    <div class="modal-head">
+      <strong>Croqui do Pomar (4 Blocos · 9 Cultivares · 5 Plantas)</strong>
+      <button id="btnCloseModal" type="button" class="btn-mini">Fechar</button>
+    </div>
+    <div id="croquiModalBody" class="modal-body"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
